@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <nav>
+  <div class="logo">Launch<span>pad</span></div>
+  <div class="nav-right">
+    <button class="btn-ghost" onclick="showTab('saved')">⭐ Saved Jobs</button>
+    <button class="btn-primary" onclick="showToast('Sign up coming soon!')">Sign up free</button>
+  </div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">🎓 Built for students</div>
+  <h1>Your first job<br>starts <em>here.</em></h1>
+  <p>Browse internships, part-time gigs, and entry-level roles that work around your schedule.</p>
+ 
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search jobs, companies, skills..." oninput="filterJobs()">
+    <div class="search-divider"></div>
+    <select id="locationFilter" onchange="filterJobs()">
+      <option value="">All locations</option>
+      <option value="remote">Remote</option>
+      <option value="london">London</option>
+      <option value="manchester">Manchester</option>
+      <option value="bangalore">Bangalore</option>
+      <option value="new york">New York</option>
+    </select>
+    <button class="search-btn" onclick="filterJobs()">Search</button>
+  </div>
+ 
+  <div class="filter-pills">
+    <button class="pill active" onclick="filterByType('all', this)">All</button>
+    <button class="pill" onclick="filterByType('internship', this)">Internships</button>
+    <button class="pill" onclick="filterByType('part-time', this)">Part-time</button>
+    <button class="pill" onclick="filterByType('full-time', this)">Full-time</button>
+    <button class="pill" onclick="filterByType('remote', this)">Remote</button>
+  </div>
+</section>
+ 
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+ 
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <h3>Job type</h3>
+    <div class="checkbox-group">
+      <label><input type="checkbox" value="internship" onchange="filterJobs()" class="type-check"> Internship</label>
+      <label><input type="checkbox" value="part-time" onchange="filterJobs()" class="type-check"> Part-time</label>
+      <label><input type="checkbox" value="full-time" onchange="filterJobs()" class="type-check"> Full-time</label>
+    </div>
+ 
+    <hr class="sidebar-divider">
+ 
+    <h3>Field</h3>
+    <div class="checkbox-group">
+      <label><input type="checkbox" value="tech" onchange="filterJobs()" class="field-check"> Technology</label>
+      <label><input type="checkbox" value="design" onchange="filterJobs()" class="field-check"> Design</label>
+      <label><input type="checkbox" value="marketing" onchange="filterJobs()" class="field-check"> Marketing</label>
+      <label><input type="checkbox" value="finance" onchange="filterJobs()" class="field-check"> Finance</label>
+      <label><input type="checkbox" value="writing" onchange="filterJobs()" class="field-check"> Writing</label>
+    </div>
+ 
+    <hr class="sidebar-divider">
+ 
+    <h3>Max salary (£/hr)</h3>
+    <div class="salary-range">
+      <input type="range" min="8" max="50" value="50" id="salaryRange" oninput="updateSalary(this)" onchange="filterJobs()">
+      <div class="salary-labels">
+        <span>£8</span>
+        <span id="salaryVal">Any</span>
+      </div>
+    </div>
+ 
+    <hr class="sidebar-divider">
+ 
+    <h3>Experience</h3>
+    <div class="checkbox-group">
+      <label><input type="checkbox" value="no-exp" onchange="filterJobs()" class="exp-check"> No experience needed</label>
+      <label><input type="checkbox" value="some-exp" onchange="filterJobs()" class="exp-check"> Some experience</label>
+    </div>
+  </aside>
+ 
+  <!-- JOBS LIST -->
+  <section>
+    <div class="jobs-header">
+      <p class="jobs-count"><strong id="jobCountNum">12</strong> <span id="jobCountLabel">jobs found</span></p>
+      <select class="sort-select" onchange="sortJobs(this.value)">
+        <option value="featured">Featured first</option>
+        <option value="newest">Newest</option>
+        <option value="salary">Highest salary</option>
+      </select>
+    </div>
+ 
+    <div class="jobs-grid" id="jobsGrid"></div>
+    <div class="empty-state" id="emptyState">
+      <div class="icon">🔍</div>
+      <h3>No jobs match your search</h3>
+      <p>Try adjusting your filters or search term.</p>
+    </div>
+  </section>
+</div>
+ 
+<!-- APPLY MODAL -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2 id="modalTitle">Apply now</h2>
+    <p class="subtitle" id="modalSubtitle">Complete the form below to send your application.</p>
+    <div class="form-group">
+      <label>Full name</label>
+      <input type="text" placeholder="Your name">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" placeholder="you@university.ac.uk">
+    </div>
+    <div class="form-group">
+      <label>University & Course</label>
+      <input type="text" placeholder="e.g. UCL · Computer Science">
+    </div>
+    <div class="form-group">
+      <label>Cover note <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+      <textarea placeholder="Why are you a good fit? Keep it short and genuine."></textarea>
+    </div>
+    <div class="form-group">
+      <label>CV / Resume</label>
+      <div class="upload-area" onclick="showToast('File upload coming soon!')">
+        📎 Click to upload your CV (PDF)
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitApplication()">Send application →</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="logo" style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;letter-spacing:-0.5px;">Launch<span>pad</span></div>
+        <p>Helping students find internships, part-time roles, and entry-level jobs that fit around university life.</p>
+        <div class="footer-social">
+          <div class="social-link" onclick="showToast('Twitter/X coming soon!')">𝕏</div>
+          <div class="social-link" onclick="showToast('LinkedIn coming soon!')">in</div>
+          <div class="social-link" onclick="showToast('Instagram coming soon!')">📸</div>
+        </div>
+      </div>
+ 
+      <div class="footer-col">
+        <h4>For Students</h4>
+        <ul>
+          <li><a onclick="showToast('Browse jobs')">Browse Jobs</a></li>
+          <li><a onclick="showToast('Coming soon!')">CV Builder</a></li>
+          <li><a onclick="showToast('Coming soon!')">Interview Tips</a></li>
+          <li><a onclick="showToast('Coming soon!')">Salary Guide</a></li>
+          <li><a onclick="showTab('saved')">Saved Jobs</a></li>
+        </ul>
+      </div>
+ 
+      <div class="footer-col">
+        <h4>For Employers</h4>
+        <ul>
+          <li><a onclick="showToast('Coming soon!')">Post a Job</a></li>
+          <li><a onclick="showToast('Coming soon!')">University Partners</a></li>
+          <li><a onclick="showToast('Coming soon!')">Pricing</a></li>
+          <li><a onclick="showToast('Coming soon!')">Recruiter Login</a></li>
+        </ul>
+      </div>
+ 
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a onclick="showToast('Coming soon!')">About Us</a></li>
+          <li><a onclick="showToast('Coming soon!')">Blog</a></li>
+          <li><a onclick="showToast('Coming soon!')">Careers</a></li>
+          <li><a onclick="showToast('Coming soon!')">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+ 
+    <div class="footer-bottom">
+      <span>© 2026 Launchpad. All rights reserved.</span>
+      <div class="footer-links">
+        <a onclick="showToast('Privacy Policy coming soon!')">Privacy Policy</a>
+        <a onclick="showToast('Terms coming soon!')">Terms of Use</a>
+        <a onclick="showToast('Cookie settings coming soon!')">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+ 
+<script src="script.js"></script>
+</body>
+</html>
